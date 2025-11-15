@@ -6,6 +6,8 @@ body {
     flex-direction: column;
 }
 
+input, select, textarea, button{font-family:inherit;}
+
 .header {
     position: sticky;
     top: 0;

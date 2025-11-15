@@ -5,7 +5,7 @@ body {
     margin: 0;
 }
 
-
+input, select, textarea, button{font-family:inherit;}
 
 .sidenav {
     height: 100vh;
@@ -102,7 +102,7 @@ hr {
     background-color: white;
     padding: 10px 20px; 
     border: 1px solid #e5e5e5;
-    width: 100px;
+    width: 120px;
     height: auto;
     font-size: 14px;
     box-sizing: border-box;
