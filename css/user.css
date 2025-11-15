@@ -1,0 +1,224 @@
+body {
+    margin: 0;
+    font-family: 'Poppins', 'Inter', sans-serif;
+    background-color: #f5f6fa;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    padding: 0;
+}
+
+input, select, textarea, button{font-family:inherit;}
+
+.main-container hr {
+    border: 0;
+    height: 3px;
+    background-color: #5B3FFF;
+    margin: 0;
+}
+
+h1 {
+    text-align: center;
+    margin: 0;
+}
+
+.subnaslov {
+    color: gray;
+    text-align: center;
+}
+
+.main-container{
+    background-color: white;
+    display: flex;
+    flex-direction: column;
+    margin: 40px auto;
+    max-width: 840px;      
+    box-sizing: border-box;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    padding: 40px;
+    border-radius: 8px;
+}
+
+.account-info, .security-info, .notif-info {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.account-info {
+    background-color: rgba(91, 63, 255, 0.05);
+    border-radius: 5px;
+    padding: 20px;
+    margin: 5px;
+}
+
+.security-info {
+    background-color: rgba(139, 0, 0, 0.05);
+    border-radius: 5px;
+    padding: 20px;
+    margin: 5px;
+}
+
+.notif-info {
+    background-color: rgba(0, 128, 0, 0.05);
+    border-radius: 5px;
+    padding: 20px;
+    margin: 5px;
+}
+
+.account-info h3{
+    margin: 0;
+    color: #5B3FFF;
+}
+
+.security-info h3{
+    margin: 0;
+    color: darkred;
+}
+
+.notif-info h3{
+    margin: 0;
+    color: green;
+}
+
+.account-form input {
+    border-radius: 5px;
+    margin-bottom: 15px;
+    padding: 10px 8px;
+    line-height: normal;
+    border: 1px solid #5B3FFF;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.account-form label {
+    display: inline;
+}
+
+
+.security-form input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+.security-form input {
+    border-radius: 5px;
+    margin-bottom: 15px;
+    padding: 10px 8px;
+    line-height: normal;
+    border: 1px solid darkred;
+    width: 100%;
+    vertical-align: middle;
+    margin-right: 8px;
+    box-sizing: border-box;
+}
+
+.security-form label[for="2fa"] {
+    display: inline;
+    vertical-align: middle;
+}
+
+.notif-form input[type="radio"] {
+    width: auto;
+    padding: 10px 8px;
+    line-height: normal;
+    margin-bottom: 20px;
+}
+
+.notif-form label {
+    display: inline;
+    margin-right: 10px;
+}
+
+.notif-form select {
+    border-radius: 5px;
+    padding: 8px;
+    border: 1px solid green;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.helper-text {
+    display: block;
+    font-size: 12px;
+    color: #666;
+    margin-top: -10px;
+    margin-bottom: 15px;
+}
+
+.save-btn{
+    padding: 10px 10px;
+    background-color: #5B3FFF;
+    text-align: center;
+    border-radius: 5px;
+    margin: 5px;
+    border:none;
+    color: white;
+    font-size: 12pt;
+}
+
+
+@media (min-width: 750px) {
+    .account-form label {
+        display: inline-block;
+        width: 200px;
+        vertical-align: top;
+        margin-bottom: 15px;
+    }
+    
+    .account-form input {
+        display: inline-block;
+        width: calc(100% - 220px);
+        margin-bottom: 15px;
+    }
+    
+    .account-form br {
+        display: none;
+    }
+    
+    .security-form label[for="pwd"] {
+        display: inline-block;
+        width: 200px;
+        vertical-align: top;
+    }
+    
+    .security-form input[type="password"] {
+        display: inline-block;
+        width: calc(100% - 220px);
+    }
+    
+    .helper-text {
+        margin-left: 200px;
+    }
+    
+    .notif-form > label:first-of-type {
+        display: inline-block;
+        width: 200px;
+        vertical-align: top;
+        margin-bottom: 0;
+    }
+    
+    .notif-form input[type="radio"]:first-of-type {
+        margin-left: 0;
+    }
+    
+    .notif-form label[for="freq"] {
+        display: inline-block;
+        width: 200px;
+        vertical-align: top;
+    }
+    
+    .notif-form select {
+        display: inline-block;
+        width: calc(100% - 220px);
+    }
+}
+
+@media (max-width: 749px) {
+    .account-form label {
+        display: block;
+        margin-bottom: 5px;
+    }
+}

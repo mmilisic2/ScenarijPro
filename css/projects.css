@@ -1,0 +1,216 @@
+body {
+    font-family: "Poppins", "Inter", sans-serif;
+    background-color: #f5f6fa;
+    display: flex;
+    margin: 0;
+}
+
+
+
+.sidenav {
+    height: 100vh;
+    width: 250px;
+    background-color: white;
+    padding: 30px;
+    box-sizing: border-box;
+}
+
+.sidenav h2 {
+    color: #6456ff;
+    margin-bottom: 30px;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.sidenav a{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 15px;
+    text-decoration: none;
+    color: #333;
+    font-size: 15px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.sidenav a.active {
+    background-color: #2d6cdf;
+    color: white;
+    font-weight: 500;
+}
+
+hr {
+    border: none;
+    height: 1px;
+    background-color: #e5e7eb;
+    margin: 25px 0;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: white;
+    border-radius: 10px;
+}
+
+.avatar {
+    height: 25px;
+    width: 25px;
+    background-color: #333333;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 400;
+    font-size: 12px;
+}
+
+.user-name {
+    font-size: 14px;
+    color: #333;
+}
+
+.user-status {
+    font-size: 12px; 
+    color: #9b9b9b;
+}
+
+.main-content{
+    flex:1;
+    padding:20px;
+}
+
+.header-bar {
+    display:flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.search-input{
+    border-radius: 8px;
+    background-color: white;
+    padding: 10px 20px; 
+    border: 1px solid #e5e5e5;
+    width: 100px;
+    height: auto;
+    font-size: 14px;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.new-project-btn { 
+    border-radius: 8px; 
+    background-color: #5B3FFF; 
+    color: white;
+    padding: 10px 20px; 
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    width: auto; 
+    height: auto; 
+}
+
+.projects {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 15px;
+}
+
+.card {
+    position: relative;
+    background-color: white;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.badge {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, #e0d5ff 0%, #d4c5ff 100%);
+    color: #6b46c1;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.card .descript {
+    color: #9b9b9b;
+    margin-bottom: 20px;
+}
+
+.card p{
+    margin: 4px 0;
+    font-weight: normal;
+}
+
+.card p b {
+    font-weight: 600;
+}
+
+.card h2{
+    margin-bottom: 8px;
+    text-transform: uppercase;
+}
+
+.card.active {
+    border: 2px solid #4a3aff;
+}
+
+.card.new {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #9b9b9b;
+    border-style: dashed;
+    border-color: #9b9b9b;
+}
+
+.card.new .plus {
+    font-size: 40px;
+    margin-bottom: 10px;
+}
+
+.sidenav a:hover {
+    background-color: #bfd9fc;
+    cursor: pointer;
+}
+
+.card:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+}
+
+.new-project-btn:hover {
+    background-color: #4a32d9;
+}
+
+@media (max-width: 750px) {
+    body {
+        flex-direction: column;
+    }
+    
+    .sidenav {
+        width: 100%;
+        height: auto;
+    }
+    
+    .projects {
+        grid-template-columns: 1fr;
+    }
+}

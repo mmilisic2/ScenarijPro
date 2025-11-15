@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>ScenarijPro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/user.css">
+</head>
+<body>
+    <div class="main-container">
+        <h1><b>Postavke korisničkog računa</b></h1>
+        <hr>
+        <p class="subnaslov"><i>Upravljajte vašim korisničkim računom, sigurnosnim postavkama i notifikacijama.</i></p>
+        <div class="account-info">
+            <h3>Podaci o korisničkom računu</h3>
+            <form class="account-form">
+                <label for="ime">Ime i prezime</label><br>
+                <input type="text" id="ime" name="ime" placeholder="John Doe"><br>
+                <label for="email">Email adresa</label><br>
+                <input type="text" id="email" name="email" placeholder="johndoe@example.com"><br>
+                <label for="itemsperpage">Broj elemenata po stranici (1-100)</label><br>
+                <input type="number" id="itemsperpage" name="itemsperpage" min="1" max="100" placeholder="Odaberite broj između 1 i 100"><br>
+            </form>
+        </div>
+        <div class="security-info">
+            <h3>Sigurnosne postavke</h3>
+            <form class="security-form">
+                <label for="pwd">Nova šifra: </label>
+                <input type="password" id="pwd" name="pwd" placeholder="******">
+                <small class="helper-text">Ostavite prazno kako biste zadržali trenutni password.</small>
+                <input type="checkbox" id="2fa" name="2fa">
+                <label for="2fa">Omogući Two-Factor Authenication (2FA)</label>
+            </form>
+        </div>
+        <div class="notif-info">
+            <h3>Notifikacije</h3>
+            <form class="notif-form">
+                <label>Preferirani način komunikacije</label><br>
+                <input type="radio" id="email-info" name="prefered" value="email">
+                <label for="email">Email</label>
+                <input type="radio" id="sms" name="prefered" value="sms">
+                <label for="sms">SMS (Text)</label>
+                <input type="radio" id="none" name="prefered" value="none">
+                <label for="none">None</label><br>
+                <label for="freq">Notification frequency</label>
+                <select id="freq" name="freq">
+                    <option value="daily" selected>Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="never">Never</option>
+                </select>
+            </form>
+        </div>
+        <button class="save-btn">Spasi promjene</button>
+    </div>
+</body>
