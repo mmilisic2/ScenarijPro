@@ -81,6 +81,10 @@ h1 {
     color: green;
 }
 
+.account-form, .notif-form, .security-form {
+    font-size: 13px;
+}
+
 .account-form input {
     border-radius: 5px;
     margin-bottom: 15px;
