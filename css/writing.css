@@ -201,3 +201,23 @@ input, select, textarea, button{font-family:inherit;}
     flex: 1;
     position: relative;
 }
+
+@media (max-width: 750px) {
+    .main-container {
+        flex-direction: column;
+    }
+
+    .scene-sidebar {
+        width: 100%;
+        margin-bottom: 20px;
+    }
+
+    .header-middle {
+        flex-wrap: wrap;
+        gap: 6px 4px;
+    }
+
+    .editor-content {
+        padding: 40px 20px;
+    }
+}
