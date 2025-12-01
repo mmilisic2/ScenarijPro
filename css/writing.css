@@ -88,6 +88,96 @@ input, select, textarea, button{font-family:inherit;}
     display: flex;
 }
 
+.dugmadi {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 16px;
+    flex-wrap: wrap;
+}
+
+#btn-bold{
+    background-color: white;
+    padding: 10px 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    border-radius: 5px;
+    border:none;
+}
+
+#btn-italic{
+    background-color: white;
+    padding: 10px 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    border-radius: 5px;
+    border:none;
+}
+
+#btn-underline{
+    background-color: white;
+    padding: 10px 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    border-radius: 5px;
+    border:none;
+}
+
+#btn-brojRijeci{
+    background-color:white;
+    padding: 10px 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    border-radius: 5px;
+    border:none;
+}
+
+#btn-uloge{
+    background-color: white;
+    padding: 10px 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    border-radius: 5px;
+    border:none;
+}
+
+#btn-pogresneUloge{
+    background-color: white;
+    padding: 10px 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    border-radius: 5px;
+    border:none;
+}
+
+#btn-brojLinija{
+    background-color: white;
+    padding: 10px 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    border-radius: 5px;
+    border:none;
+}
+
+#btn-scenarijUloge{
+    background-color: white;
+    padding: 10px 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    border-radius: 5px;
+    border:none;
+}
+
+#btn-grupisiUloge{
+    background-color: white;
+    padding: 10px 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    border-radius: 5px;
+    border:none;
+}
+
 .save-btn{
     padding: 10px 10px;
     cursor: pointer;

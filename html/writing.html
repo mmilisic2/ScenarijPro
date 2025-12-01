@@ -25,6 +25,18 @@
             <button class="save-btn">SPASI</button>
         </div>
     </div>
+    <div class="dugmadi">
+        <button id="btn-bold" onclick="return klikDugme(this)" value="Bold">Bold</button>
+        <button id="btn-italic" onclick="return klikDugme(this)" value="Italic">Italic</button>
+        <button id="btn-underline" onclick="return klikDugme(this)" value="Underline">Underline</button>
+        <button id="btn-brojRijeci" onclick="return klikDugme(this)" value="BrojRijeci">Broj riječi</button>
+        <button id="btn-uloge" onclick="return klikDugme(this)" value="Uloge">Prikaži uloge</button>
+        <button id="btn-pogresneUloge" onclick="return klikDugme(this)" value="PogresneUloge">Prikaži pogrešne uloge</button>
+        <button id="btn-brojLinija" onclick="return klikDugme(this)" value="BrojLinija">Broj linija teksta</button>
+        <button id="btn-scenarijUloge" onclick="return klikDugme(this)" value="ScenarijUloge">Scenarij uloge</button>
+        <button id="btn-grupisiUloge" onclick="return klikDugme(this)" value="GrupisiUloge">Grupiši uloge</button>
+    </div>
+    <div id="poruke" class="poruke-box"></div>
     <div class="main-container">
     <div class="scene-sidebar">
         <div class="sidebar-header">
@@ -53,10 +65,12 @@
         <hr>
     </div>
     <div class="main-editor">
-        <div class="editor-content">
+        <div id="editor" class="editor-content" contenteditable="true">
             <p class="scene-heading">EXT. LUNAR SURFACE - DAY</p>
             <p class="action">The vast, grey SILENCE of the moon. Dust motes hang impossibly still in the weak light. CAPTAIN KIRA (40s, sharp, tired) walks toward a ruined DOME, her footsteps crunching.</p>
         </div>
     </div>
 </div>
+<script src="../js/EditorTeksta.js"></script>
+<script src="../js/editor.js"></script>
 </body>
