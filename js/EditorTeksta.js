@@ -61,25 +61,84 @@ let EditorTeksta = function (divElement) {
     }
 
     let dajBrojRijeci = function() {
-        const rijecRegex = /\b[a-zA-ZšđčćžŠĐČĆŽ]+(?:[-'][a-zA-ZšđčćžŠĐČĆŽ]+)*\b/g;
+        const rijecRegex = /[a-zA-ZšđčćžŠĐČĆŽ]+(?:[-'][a-zA-ZšđčćžŠĐČĆŽ]+)*/g;
+        
         let ukupno = 0, boldiranih = 0, italic = 0;
 
-        const textNodes = _getTextNodes(divRef);
-        for (let node of textNodes) {
-            const rijeci = node.textContent.match(rijecRegex);
-            if (!rijeci) continue;
+        let tekst = divRef.textContent;
+        tekst = tekst.replace(/<\/?[a-zA-Z][^>]*>/g, '');
+        
+        let match;
+        const rijeci = [];
+        const originalTekst = divRef.textContent;
+        rijecRegex.lastIndex = 0;
+        
+        while ((match = rijecRegex.exec(originalTekst)) !== null) {
+            const rijec = match[0];
+            const pocetakRijeci = match.index;
+            const krajRijeci = pocetakRijeci + rijec.length;
 
-            const isBold = _isNodeBold(node);
-            const isItalic = _isNodeItalic(node);
-
-            for (let _ of rijeci) {
-                ukupno++;
-                if (isBold) boldiranih++;
-                if (isItalic) italic++;
+            const prethodniTekst = originalTekst.substring(Math.max(0, pocetakRijeci - 50), pocetakRijeci);
+            const sljedeciTekst = originalTekst.substring(krajRijeci, Math.min(originalTekst.length, krajRijeci + 50));
+            
+            const posljednjiOtvoreni = prethodniTekst.lastIndexOf('<');
+            const posljednjiZatvoreni = prethodniTekst.lastIndexOf('>');
+            const sljedeciZatvoreni = sljedeciTekst.indexOf('>');
+            const sljedeciOtvoreni = sljedeciTekst.indexOf('<');
+            
+            const unutarTaga = (posljednjiOtvoreni > posljednjiZatvoreni) && 
+                               (sljedeciZatvoreni !== -1 && (sljedeciOtvoreni === -1 || sljedeciZatvoreni < sljedeciOtvoreni));
+            
+            if (unutarTaga) {
+                continue;
             }
+            
+            rijeci.push({ pocetakRijeci, krajRijeci });
+        }
+        
+        for (const { pocetakRijeci, krajRijeci } of rijeci) {
+            ukupno++;
+            
+            const jeCijelaBold = _isCompletelyFormatted(pocetakRijeci, krajRijeci, 'bold');
+            const jeCijelaItalic = _isCompletelyFormatted(pocetakRijeci, krajRijeci, 'italic');
+            
+            if (jeCijelaBold) boldiranih++;
+            if (jeCijelaItalic) italic++;
         }
 
         return { ukupno: ukupno, boldiranih: boldiranih, italic: italic };
+    };
+    
+    let _isCompletelyFormatted = function(startOffset, endOffset, formatType) {
+        const textNodes = _getTextNodes(divRef);
+        let currentOffset = 0;
+        
+        for (let node of textNodes) {
+            const nodeLength = node.textContent.length;
+            const nodeStart = currentOffset;
+            const nodeEnd = currentOffset + nodeLength;
+            
+            if (nodeEnd > startOffset && nodeStart < endOffset) {
+                const overlapStart = Math.max(0, startOffset - nodeStart);
+                const overlapEnd = Math.min(nodeLength, endOffset - nodeStart);
+                
+                const isFormatted = formatType === 'bold' 
+                    ? _isNodeBold(node) 
+                    : _isNodeItalic(node);
+                
+                if (!isFormatted) {
+                    return false;
+                }
+            }
+            
+            currentOffset += nodeLength;
+            
+            if (currentOffset >= endOffset) {
+                break;
+            }
+        }
+        
+        return true;
     };
 
     function dajUloge() {
