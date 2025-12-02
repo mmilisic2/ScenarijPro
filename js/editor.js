@@ -33,7 +33,7 @@ function prikazi(tekst) {
 
 function klikDugme(referenca) {
     const vrijednost = referenca.value;
-    const et = editor; // tvoj editor
+    const et = editor;
     const poruke = document.getElementById("poruke");
 
     if (vrijednost === "Bold") { et.formatirajTekst("bold"); return false; }
