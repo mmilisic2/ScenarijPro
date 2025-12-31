@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>ScenarijPro</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/css/writing.css">
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+<div class="header" id="naslov">
+    <div class="header-left">
+        <button class="back-btn">←</button>
+        <h2>THE LAST STARSHIP (Draft 2)</h2>
+    </div>
+
+    <div class="header-middle">
+        <button class="scene-btn">SCENA</button>
+        <button class="action-btn">AKCIJA</button>
+        <button class="char-btn">LIK</button>
+        <button class="dialogue-btn">DIJALOG</button>
+    </div>
+
+    <div class="header-right">
+        <button class="save-btn">SPASI</button>
+    </div>
+</div>
+
+<!-- ================= FORMAT DUGMAD ================= -->
+<div class="dugmadi">
+    <button onclick="return klikDugme(this)" value="Bold">Bold</button>
+    <button onclick="return klikDugme(this)" value="Italic">Italic</button>
+    <button onclick="return klikDugme(this)" value="Underline">Underline</button>
+
+    <button onclick="return klikDugme(this)" value="BrojRijeci">Broj riječi</button>
+    <button onclick="return klikDugme(this)" value="Uloge">Prikaži uloge</button>
+    <button onclick="return klikDugme(this)" value="PogresneUloge">Pogrešne uloge</button>
+    <button onclick="return klikDugme(this)" value="BrojLinija">Broj linija</button>
+    <button onclick="return klikDugme(this)" value="ScenarijUloge">Scenarij uloge</button>
+    <button onclick="return klikDugme(this)" value="GrupisiUloge">Grupiši uloge</button>
+</div>
+
+<!-- ================= API PANEL (DODANO – ali NIŠTA UKLONJENO) ================= -->
+<div class="api-panel" style="padding:15px; border-bottom:1px solid #ddd; font-family:Inter">
+
+    <input id="scenarioTitle" placeholder="Naslov scenarija">
+    <button onclick="createScenario()">Kreiraj scenarij</button>
+
+    <br><br>
+
+    <input id="scenarioId" type="number" placeholder="Scenario ID">
+    <button onclick="getScenario()">Učitaj scenarij</button>
+
+    <hr>
+
+    <h4>Linije</h4>
+    <input id="lineId" type="number" placeholder="Line ID">
+    <input id="userId" placeholder="User ID">
+    <button onclick="lockLine()">Zaključaj liniju</button>
+
+    <br><br>
+
+    <input id="newText" placeholder="Tekst izabrane linije">
+    <button onclick="updateLine()">Ažuriraj liniju</button>
+
+    <hr>
+
+    <h4>Likovi</h4>
+    <input id="characterName" placeholder="Ime lika">
+    <button onclick="lockCharacter()">Zaključaј ime</button>
+
+    <br><br>
+
+    <input id="oldName" placeholder="Staro ime">
+    <input id="newName" placeholder="Novo ime">
+    <button onclick="updateCharacter()">Promijeni ime</button>
+
+    <hr>
+
+    <h4>Delta promjene</h4>
+    <input id="since" type="number" placeholder="Since (timestamp)">
+    <button onclick="getDeltas()">Dohvati delte</button>
+
+</div>
+
+<!-- ================= PORUKE ================= -->
+<div id="poruke" class="poruke-box"></div>
+
+<!-- ================= GLAVNI SADRŽAJ ================= -->
+<div class="main-container">
+
+    <!-- ===== SIDEBAR ===== -->
+    <div class="scene-sidebar">
+        <div class="sidebar-header">
+            <h3>Scene (12)</h3>
+        </div>
+
+        <ul class="scene-list">
+            <li class="scene-item active">
+                <div class="scene-info">
+                    <p class="scene-title">1. INT. STARSHIP BRIDGE - NOĆ</p>
+                </div>
+                <span class="scene-number">(5/8)</span>
+            </li>
+
+            <li class="scene-item">
+                <div class="scene-info">
+                    <p class="scene-title">2. EXT. ASTEROID FIELD - DAN</p>
+                </div>
+                <span class="scene-number">(3/8)</span>
+            </li>
+
+            <li class="scene-item">
+                <div class="scene-info">
+                    <p class="scene-title">3. INT. ENGINE ROOM - NOĆ</p>
+                </div>
+                <span class="scene-number">(2/8)</span>
+            </li>
+        </ul>
+        <hr>
+    </div>
+
+    <!-- ===== EDITOR ===== -->
+    <div class="main-editor">
+        <div id="editor" class="editor-content" contenteditable="true">
+            <p class="scene-heading">EXT. LUNAR SURFACE - DAY</p>
+            <p class="action">
+                The vast, grey SILENCE of the moon. Dust motes hang impossibly still in the weak light.
+                CAPTAIN KIRA (40s, sharp, tired) walks toward a ruined DOME, her footsteps crunching.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+<!-- ================= SCRIPTOVI ================= -->
+<script src="/js/PoziviAjax.js"></script>
+<script src="/js/EditorTeksta.js"></script>
+<script src="/js/editor.js"></script>
+
+</body>
+</html>

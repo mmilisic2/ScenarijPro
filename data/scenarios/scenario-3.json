@@ -1,0 +1,16 @@
+{
+  "id": 3,
+  "title": "Moj prvi scenarij",
+  "content": [
+    {
+      "lineId": 2,
+      "nextLineId": 3,
+      "text": "nesto"
+    },
+    {
+      "lineId": 3,
+      "nextLineId": null,
+      "text": "jsdojasod"
+    }
+  ]
+}

@@ -311,3 +311,64 @@ input, select, textarea, button{font-family:inherit;}
         padding: 40px 20px;
     }
 }
+
+.backend-kontrole {
+    background-color: white;
+    padding: 20px;
+    margin: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.backend-kontrole h3 {
+    margin-top: 0;
+    color: #333;
+    border-bottom: 2px solid #5B3FFF;
+    padding-bottom: 10px;
+}
+
+.kontrola-sekcija {
+    margin-bottom: 20px;
+    padding: 15px;
+    background-color: #f9f9f9;
+    border-radius: 5px;
+}
+
+.kontrola-sekcija h4 {
+    margin-top: 0;
+    color: #555;
+}
+
+.kontrola-sekcija input,
+.kontrola-sekcija textarea {
+    display: block;
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.kontrola-sekcija button {
+    background-color: #5B3FFF;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 10px;
+    transition: background-color 0.2s;
+}
+
+.kontrola-sekcija button:hover {
+    background-color: #4a32cc;
+}
+
+.poruke-box {
+    margin: 20px;
+    padding: 15px;
+    background-color: #f0f0f0;
+    border-radius: 5px;
+    min-height: 50px;
+}

@@ -1,0 +1,11 @@
+{
+  "id": 15,
+  "title": "Naziv Scenarija Nekog",
+  "content": [
+    {
+      "lineId": 1,
+      "nextLineId": null,
+      "text": "Nova linija"
+    }
+  ]
+}

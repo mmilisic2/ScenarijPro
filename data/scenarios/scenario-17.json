@@ -1,0 +1,11 @@
+{
+  "id": 17,
+  "title": "Scenarij neki",
+  "content": [
+    {
+      "lineId": 1,
+      "nextLineId": null,
+      "text": "novi tekst"
+    }
+  ]
+}
