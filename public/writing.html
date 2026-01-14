@@ -14,7 +14,6 @@
 
 <body>
 
-<!-- ================= HEADER ================= -->
 <div class="header" id="naslov">
     <div class="header-left">
         <button class="back-btn">←</button>
@@ -33,7 +32,6 @@
     </div>
 </div>
 
-<!-- ================= FORMAT DUGMAD ================= -->
 <div class="dugmadi">
     <button onclick="return klikDugme(this)" value="Bold">Bold</button>
     <button onclick="return klikDugme(this)" value="Italic">Italic</button>
@@ -47,7 +45,6 @@
     <button onclick="return klikDugme(this)" value="GrupisiUloge">Grupiši uloge</button>
 </div>
 
-<!-- ================= API PANEL (DODANO – ali NIŠTA UKLONJENO) ================= -->
 <div class="api-panel" style="padding:15px; border-bottom:1px solid #ddd; font-family:Inter">
 
     <input id="scenarioTitle" placeholder="Naslov scenarija">
@@ -90,13 +87,10 @@
 
 </div>
 
-<!-- ================= PORUKE ================= -->
 <div id="poruke" class="poruke-box"></div>
 
-<!-- ================= GLAVNI SADRŽAJ ================= -->
 <div class="main-container">
 
-    <!-- ===== SIDEBAR ===== -->
     <div class="scene-sidebar">
         <div class="sidebar-header">
             <h3>Scene (12)</h3>
@@ -127,7 +121,6 @@
         <hr>
     </div>
 
-    <!-- ===== EDITOR ===== -->
     <div class="main-editor">
         <div id="editor" class="editor-content" contenteditable="true">
             <p class="scene-heading">EXT. LUNAR SURFACE - DAY</p>
@@ -140,7 +133,6 @@
 
 </div>
 
-<!-- ================= SCRIPTOVI ================= -->
 <script src="/js/PoziviAjax.js"></script>
 <script src="/js/EditorTeksta.js"></script>
 <script src="/js/editor.js"></script>
