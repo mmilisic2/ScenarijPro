@@ -89,13 +89,8 @@ app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
 
 app.post('/api/scenarios/:scenarioId/lines/:lineId/lock', (req, res) => {
     try {
-        // korisnik uredjuje odredjenu liniju ciji je id = lineId unutar scenarija ciji je id = scenarioId
-        // ako je linija slobodna server ce je zakljucati
-        // ako je linija vec zakljucana vratit ce gresku
-
         const scenarioId = parseInt(req.params.scenarioId, 10);
         const lineId = parseInt(req.params.lineId, 10);
-        // tijelo zahtjeva je user id
         const userId = req.body?.userId;
         const scenario = readScenario(scenarioId);
 
@@ -111,12 +106,20 @@ app.post('/api/scenarios/:scenarioId/lines/:lineId/lock', (req, res) => {
         
         // provjeravamo da li je linija vec zakljucana
         const existingLock = locks.find(lock => lock.scenarioId === scenarioId && lock.lineId === lineId);
-        if (existingLock && existingLock.userId !== userId) {
-            return res.status(409).json({ message: "Linija je vec zakljucana!" });
+        
+        if (existingLock) {
+            // ako je ista linija vec zakljucana od istog korisnika, dozvoljavamo
+            if (existingLock.userId === userId) {
+                return res.status(200).json({ message: "Linija je vec zakljucana od vas!" });
+            }
+            // ako je zakljucana od drugog korisnika, odbijamo
+            return res.status(409).json({ message: "Linija je vec zakljucana od drugog korisnika!" });
         }
-        // ako je prije zakljucao korisnik neku liniju onda je otkljucava
-        locks = locks.filter(lock => lock.userId !== userId);
-        // zakljucavamo liniju
+        
+        // otkljucavamo sve prethodne linije ovog korisnika u ovom scenariju
+        locks = locks.filter(lock => !(lock.userId === userId && lock.scenarioId === scenarioId));
+        
+        // zakljucavamo novu liniju
         locks.push({ scenarioId, lineId, userId });    
         return res.status(200).json({ message: "Linija je uspjesno zakljucana!" });
     } catch (error) {
@@ -231,24 +234,33 @@ app.post('/api/scenarios/:scenarioId/characters/lock', (req, res) => {
     try {
         const scenarioId = parseInt(req.params.scenarioId, 10);
         const { userId, characterName } = req.body;
-        // tijelo zahtjeva je userid i ime lika
-        // prvo pronalazimo scenarij sa tim id
+        
         const scenario = readScenario(scenarioId);
         if (!scenario) {
             return res.status(404).json({ message: 'Scenario ne postoji!' });
         }
 
-        // sada cemo provjeriti da li je lik vec zakljucan
+        // provjeravamo da li je lik vec zakljucan
         const existingLock = charLocks.find(
             lock => lock.scenarioId === scenarioId && 
                     lock.characterName === characterName
         );
 
         if (existingLock) {
-            return res.status(409).json({ message: "Konflikt! Ime lika je vec zakljucano!" });
+            // ako je isto ime vec zakljucano od istog korisnika, dozvoljavamo
+            if (existingLock.userId === userId) {
+                return res.status(200).json({ message: "Ime lika je vec zakljucano od vas!" });
+            }
+            // ako je zakljucano od drugog korisnika, odbijamo
+            return res.status(409).json({ message: "Ime lika je vec zakljucano od drugog korisnika!" });
         }
 
-        // sada mozemo zakljucati ime lika
+        // otkljucavamo sva prethodna imena likova ovog korisnika u ovom scenariju
+        charLocks = charLocks.filter(
+            lock => !(lock.userId === userId && lock.scenarioId === scenarioId)
+        );
+
+        // zakljucavamo novo ime lika
         charLocks.push({
             userId,
             scenarioId,

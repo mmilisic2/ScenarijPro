@@ -1,0 +1,11 @@
+{
+  "id": 18,
+  "title": "naslov scenarija neki",
+  "content": [
+    {
+      "lineId": 1,
+      "nextLineId": null,
+      "text": "nova linija teksta"
+    }
+  ]
+}

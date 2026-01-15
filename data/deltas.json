@@ -53,36 +53,5 @@
     "oldName": "BOB",
     "newName": "ROBERT",
     "timestamp": 1736520100
-  },
-  {
-    "scenarioId": 1,
-    "type": "line_update",
-    "lineId": 3,
-    "nextLineId": 7,
-    "content": "riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ",
-    "timestamp": 1768407776
-  },
-  {
-    "scenarioId": 1,
-    "type": "line_update",
-    "lineId": 7,
-    "nextLineId": 8,
-    "content": "riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ riječ",
-    "timestamp": 1768407776
-  },
-  {
-    "scenarioId": 1,
-    "type": "line_update",
-    "lineId": 8,
-    "nextLineId": 4,
-    "content": "riječ riječ riječ riječ riječ",
-    "timestamp": 1768407776
-  },
-  {
-    "scenarioId": 1,
-    "type": "char_rename",
-    "oldName": "ALICE",
-    "newName": "ALICIA",
-    "timestamp": 1768407776
   }
 ]
