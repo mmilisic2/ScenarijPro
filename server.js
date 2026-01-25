@@ -1,105 +1,84 @@
 const express = require('express');
-const fs = require('fs');
-const path = require('path');
 
 const app = express();
 app.use(express.json());
+const path = require('path');
 
 app.use(express.static(path.join(__dirname, 'public')));
-app.use('/js', express.static(path.join(__dirname, 'js'))); // DODAJ OVO
+app.use('/js', express.static(path.join(__dirname, 'js')));
 
 let locks = [];
 let charLocks = [];
 
-const DATA_DIR = path.join(__dirname, 'data');
-const SCENARIOS_DIR = path.join(DATA_DIR, 'scenarios');
-const DELTAS_FILE = path.join(DATA_DIR, 'deltas.json');
+const { Scenario, Line, Delta, Checkpoint, sequelize } = require('./models');
+const { Op } = require('sequelize');
 
-if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-if (!fs.existsSync(SCENARIOS_DIR)) fs.mkdirSync(SCENARIOS_DIR, { recursive: true });
+async function initializeDatabase() {
+    try {
+        await sequelize.sync({ force: true });
+        
+        const scenario = await Scenario.create({ 
+            id: 1, 
+            title: "Potraga za izgubljenim ključem" 
+        });
 
+        await Line.bulkCreate([
+            { scenarioId: 1, lineId: 1, text: 'NARATOR: Sunce je polako zalazilo nad starim gradom.', nextLineId: 2 },
+            { scenarioId: 1, lineId: 2, text: 'ALICE: Jesi li siguran da je ključ ostao u biblioteci?', nextLineId: 3 },
+            { scenarioId: 1, lineId: 3, text: 'BOB: To je posljednje mjesto gdje sam ga vidio prije nego što je pala noć.', nextLineId: 4 },
+            { scenarioId: 1, lineId: 4, text: 'ALICE: Moramo požuriti prije nego što čuvar zaključa glavna vrata.', nextLineId: 5 },
+            { scenarioId: 1, lineId: 5, text: 'BOB: Čekaj, čuješ li taj zvuk iza polica?', nextLineId: 6 },
+            { scenarioId: 1, lineId: 6, text: 'NARATOR: Iz sjene se polako pojavila nepoznata figura.', nextLineId: null }
+        ]);
 
-if (!fs.existsSync(DELTAS_FILE)) {
-    fs.writeFileSync(DELTAS_FILE, JSON.stringify([], null, 2));
-}
-
-function readDeltas() {
-    if (!fs.existsSync(DELTAS_FILE)) {
-        return [];
+        console.log('Baza popunjena podacima za testS3');
+    } catch (error) {
+        console.error('Greška:', error);
+        throw error;
     }
-    const data = fs.readFileSync(DELTAS_FILE, 'utf8');
-    return JSON.parse(data);
 }
 
-function writeDeltas(data) {
-    fs.writeFileSync(DELTAS_FILE, JSON.stringify(data, null, 2));
-}
-
-function readScenario(scenarioId) {
-    const scenarioPath = path.join(SCENARIOS_DIR, `scenario-${scenarioId}.json`);
-    if (!fs.existsSync(scenarioPath)) {
-        return null;
-    }
-    const data = fs.readFileSync(scenarioPath, 'utf8');
-    return JSON.parse(data);
-}
-
-function writeScenario(scenario) {
-    const scenarioPath = path.join(SCENARIOS_DIR, `scenario-${scenario.id}.json`);
-    fs.writeFileSync(scenarioPath, JSON.stringify(scenario, null, 2));
-}
-
-app.post('/api/scenarios', (req, res) => {
+app.post('/api/scenarios', async (req, res) => {
     try {
         const title = req.body?.title?.trim() || "Neimenovani scenarij";
 
-        const files = fs.readdirSync(SCENARIOS_DIR);
-        let maxId = 0;
-        
-        files.forEach(file => {
-            const match = file.match(/scenario-(\d+)\.json/);
-            if (match) {
-                const id = parseInt(match[1], 10);
-                if (id > maxId) maxId = id;
-            }
+        const scenario = await Scenario.create({ title });
+
+        await Line.create({
+            lineId: 1,
+            nextLineId: null,
+            text: "",
+            scenarioId: scenario.id
         });
 
-        const scenarioId = maxId + 1;
-
-        const newScenario = {
-            id: scenarioId,
-            title: title,
+        res.status(200).json({
+            id: scenario.id,
+            title: scenario.title,
             content: [
                 { lineId: 1, nextLineId: null, text: "" }
             ]
-        };
-
-        writeScenario(newScenario);
-
-        res.status(200).json(newScenario);
+        });
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: 'Internal server error' });
     }
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
-
-
-app.post('/api/scenarios/:scenarioId/lines/:lineId/lock', (req, res) => {
+app.post('/api/scenarios/:scenarioId/lines/:lineId/lock', async (req, res) => {
     try {
         const scenarioId = parseInt(req.params.scenarioId, 10);
         const lineId = parseInt(req.params.lineId, 10);
         const userId = req.body?.userId;
-        const scenario = readScenario(scenarioId);
+        const scenario = await Scenario.findByPk(scenarioId, {
+        include: [{ model: Line, as: 'lines' }]
+        });
 
         // prvo cemo pronaci scenarij sa tim id
         if (!scenario) {
             return res.status(404).json({ message: 'Scenario ne postoji!' });
         }
         // zatim pronalazimo liniju sa tim id
-        const line = scenario.content.find(l => l.lineId === lineId);
+        const line = scenario.lines.find(l => l.lineId === lineId);
         if (!line) {
             return res.status(404).json({ message: 'Linija ne postoji!' });
         }
@@ -110,12 +89,12 @@ app.post('/api/scenarios/:scenarioId/lines/:lineId/lock', (req, res) => {
         if (existingLock) {
             // ako je ista linija vec zakljucana od istog korisnika, dozvoljavamo
             if (existingLock.userId === userId) {
-                return res.status(200).json({ message: "Linija je vec zakljucana od vas!" });
+                return res.status(200).json({ message: "Linija je uspjesno zakljucana!" });
             }
             // ako je zakljucana od drugog korisnika, odbijamo
             return res.status(409).json({ message: "Linija je vec zakljucana od drugog korisnika!" });
         }
-        
+                
         // otkljucavamo sve prethodne linije ovog korisnika u ovom scenariju
         locks = locks.filter(lock => !(lock.userId === userId && lock.scenarioId === scenarioId));
         
@@ -128,7 +107,7 @@ app.post('/api/scenarios/:scenarioId/lines/:lineId/lock', (req, res) => {
     }
 });
 
-app.put('/api/scenarios/:scenarioId/lines/:lineId', (req, res) => {
+app.put('/api/scenarios/:scenarioId/lines/:lineId', async (req, res) => {
     try {
         // korisnik salje novi tekst za odgovarajucu liniju
         // server azurira podatke otkljucava liniju i biljezi promjenu koristenjem timestamp
@@ -140,15 +119,18 @@ app.put('/api/scenarios/:scenarioId/lines/:lineId', (req, res) => {
         if (!Array.isArray(newText) || newText.length === 0) {
             return res.status(400).json({ message: 'Niz new_text ne smije biti prazan!' });
         }
-        const scenario = readScenario(scenarioId);
-        
+
+        const scenario = await Scenario.findByPk(scenarioId, {
+        include: [{ model: Line, as: 'lines' }]
+        });
+
         // prvo cemo pronaci scenarij sa tim id
         if (!scenario) {
             return res.status(404).json({ message: 'Scenario ne postoji!' });
         }
         // zatim pronalazimo liniju sa tim id
-        const line = scenario.content.find(l => l.lineId === lineId);
-        const lineIndex = scenario.content.findIndex(l => l.lineId === lineId);
+        const line = scenario.lines.find(l => l.lineId === lineId);
+        const lineIndex = scenario.lines.findIndex(l => l.lineId === lineId);
         if (!line) {
             return res.status(404).json({ message: 'Linija ne postoji!' });
         }
@@ -158,14 +140,14 @@ app.put('/api/scenarios/:scenarioId/lines/:lineId', (req, res) => {
         if (lock.userId !== userId) return res.status(409).json({ message: "Linija je vec zakljucana!" });
 
         // azuriramo tekst linije
-        const existingLineIds = scenario.content.map(l => l.lineId);
+        const existingLineIds = scenario.lines.map(l => l.lineId);
         const generateLineId = () => {
             let id = existingLineIds.length > 0 ? Math.max(...existingLineIds) + 1 : 1;
             existingLineIds.push(id);
             return id;
         };
 
-        const nextLineIdOriginal = scenario.content[lineIndex].nextLineId;
+        const nextLineIdOriginal = scenario.lines[lineIndex].nextLineId;
 
         // funkcija za prelamanje teksta po 20 rijeci
         const wrapText = (text) => {
@@ -184,7 +166,7 @@ app.put('/api/scenarios/:scenarioId/lines/:lineId', (req, res) => {
             const wrappedLines = wrapText(str);
             wrappedLines.forEach(wrappedStr => {
                 newLines.push({
-                    lineId: lineId === scenario.content[lineIndex].lineId && newLines.length === 0 
+                    lineId: lineId === scenario.lines[lineIndex].lineId && newLines.length === 0 
                         ? lineId
                         : generateLineId(),
                     nextLineId: null,
@@ -199,29 +181,33 @@ app.put('/api/scenarios/:scenarioId/lines/:lineId', (req, res) => {
         if (newLines.length > 0) {
             newLines[newLines.length - 1].nextLineId = nextLineIdOriginal;
         }
-        scenario.content.splice(lineIndex, 1, newLines[0]);
-        if (newLines.length > 1) {
-            scenario.content.splice(lineIndex + 1, 0, ...newLines.slice(1));
+
+        await Line.destroy({
+            where: { scenarioId, lineId }
+        });
+
+        for (const nl of newLines) {
+            await Line.create({
+                scenarioId,
+                lineId: nl.lineId,
+                text: nl.text,
+                nextLineId: nl.nextLineId
+            });
         }
 
         locks = locks.filter(l => !(l.lineId === lineId && l.scenarioId === scenarioId));
 
-        // spremanje u deltas.json
-        const deltas = readDeltas();
         const timestamp = Math.floor(Date.now() / 1000);
-        newLines.forEach(line => {
-            deltas.push({
+        for (const line of newLines) {
+            await Delta.create({
                 scenarioId,
                 type: "line_update",
                 lineId: line.lineId,
                 nextLineId: line.nextLineId,
                 content: line.text,
-                timestamp,
+                timestamp
             });
-        });
-        writeDeltas(deltas);
-
-        writeScenario(scenario);
+        }
 
         return res.status(200).json({ message: "Linija je uspjesno azurirana!" });
     } catch (error) {
@@ -230,12 +216,13 @@ app.put('/api/scenarios/:scenarioId/lines/:lineId', (req, res) => {
     }
 });
 
-app.post('/api/scenarios/:scenarioId/characters/lock', (req, res) => {
+
+app.post('/api/scenarios/:scenarioId/characters/lock', async (req, res) => {
     try {
         const scenarioId = parseInt(req.params.scenarioId, 10);
         const { userId, characterName } = req.body;
         
-        const scenario = readScenario(scenarioId);
+        const scenario = await Scenario.findByPk(scenarioId);
         if (!scenario) {
             return res.status(404).json({ message: 'Scenario ne postoji!' });
         }
@@ -274,42 +261,41 @@ app.post('/api/scenarios/:scenarioId/characters/lock', (req, res) => {
     }
 });
 
-app.post('/api/scenarios/:scenarioId/characters/update', (req, res) => {
+app.post('/api/scenarios/:scenarioId/characters/update', async (req, res) => {
     try {
         const scenarioId = parseInt(req.params.scenarioId, 10);
         const { userId, oldName, newName } = req.body;
         // prvo pronalazimo scenarij sa tim id
-        const scenario = readScenario(scenarioId);
+        const scenario = await Scenario.findByPk(scenarioId);
         if (!scenario) {
             return res.status(404).json({ message: 'Scenario ne postoji!' });
         }
 
         // primjenjuje novo ime na sve linije gdje se taj lik pojavljuje
         // prolazi kroz sve characters u scenariju i zamjenjuje oldname sa newname
-        scenario.content.forEach(line => {
+        const lines = await Line.findAll({ where: { scenarioId } });
+
+        for (const line of lines) {
             if (line.text) {
-                line.text = line.text.replace(new RegExp(oldName, 'g'), newName);
+                const newText = line.text.replace(new RegExp(oldName, 'g'), newName);
+                await line.update({ text: newText });
             }
-        });
+        }
+
         // otkljucava staro ime lika
         charLocks = charLocks.filter(
             lock => !(lock.scenarioId === scenarioId && lock.characterName === oldName)
         );
-        
-        writeScenario(scenario);
-        
-        const deltas = readDeltas();
+
         const timestamp = Math.floor(Date.now() / 1000);
 
-        deltas.push({
-                scenarioId,
-                type: "char_rename",
-                oldName: oldName,
-                newName: newName,
-                timestamp,
-            });
-
-        writeDeltas(deltas);
+        await Delta.create({
+            scenarioId,
+            type: "char_rename",
+            oldName: oldName,
+            newName: newName,
+            timestamp
+        });
 
         res.status(200).json({ message: "Ime lika je uspjesno promijenjeno!" });
     } catch (error) {
@@ -318,25 +304,26 @@ app.post('/api/scenarios/:scenarioId/characters/update', (req, res) => {
     }
 });
 
-
-app.get('/api/scenarios/:scenarioId/deltas', (req, res) => {
+app.get('/api/scenarios/:scenarioId/deltas', async (req, res) => {
     try {
         // trazimo sve promjene koje su se desile nakon odredjenog trenutka
         // vraca sve promjene gdje je timestamp > since i sortirane su rastuci po vremenu
         const since = parseInt(req.query.since, 10) || 0;
         const scenarioId = parseInt(req.params.scenarioId, 10);
-        const scenario = readScenario(scenarioId);
+        const scenario = await Scenario.findByPk(scenarioId);
         if (!scenario) {
             return res.status(404).json({ message: 'Scenario ne postoji!' });
         }
 
-        const deltas = readDeltas();
+        const deltas = await Delta.findAll({
+            where: {
+                scenarioId,
+                timestamp: { [Op.gt]: since }
+            },
+            order: [['timestamp', 'ASC']]
+        });
 
-        const filteredDeltas = deltas.filter (delta => 
-            delta.scenarioId === scenarioId && delta.timestamp > since
-        );
-        filteredDeltas.sort((a, b) => a.timestamp - b.timestamp);
-        const response = filteredDeltas.map(delta => {
+        const response = deltas.map(delta => {
             const deltaResponse = {
                 type: delta.type,
                 timestamp: delta.timestamp
@@ -361,23 +348,186 @@ app.get('/api/scenarios/:scenarioId/deltas', (req, res) => {
     }
 });
 
-app.get('/api/scenarios/:scenarioId', (req, res) => {
+app.get('/api/scenarios/:scenarioId', async (req, res) => {
     try {
         // korisnik trazi sve podatke o specificnom scenariju, ukljucujuci naslov i sve linije teksta u ispravnom redoslijedu
         const scenarioId = parseInt(req.params.scenarioId, 10);
-        const scenario = readScenario(scenarioId);
+        const scenario = await Scenario.findByPk(scenarioId, {
+        include: [{ model: Line, as: 'lines' }]
+        });
         if (!scenario) {
             return res.status(404).json({ message: 'Scenario ne postoji!' });
         }
 
+        const content = scenario.lines
+        .map(l => ({ lineId: l.lineId, text: l.text, nextLineId: l.nextLineId }))
+        .sort((a, b) => a.lineId - b.lineId);
+        
         res.status(200).json({
             id: scenario.id,
             title: scenario.title,
-            content: scenario.content
+            content
         });
 
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: 'Internal server error' });
     }
+});
+
+
+app.post('/api/scenarios/:scenarioId/checkpoint', async (req, res) => {
+  try {
+    const scenarioId = parseInt(req.params.scenarioId, 10);
+
+    const scenario = await Scenario.findByPk(scenarioId);
+    if (!scenario) {
+      return res.status(404).json({ message: "Scenario ne postoji!" });
+    }
+
+    const timestamp = Math.floor(Date.now() / 1000);
+
+    await Checkpoint.create({
+      scenarioId,
+      timestamp
+    });
+
+    return res.status(200).json({
+      message: "Checkpoint je uspjesno kreiran!"
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+app.get('/api/scenarios/:scenarioId/checkpoints', async (req, res) => {
+  try {
+    const scenarioId = parseInt(req.params.scenarioId, 10);
+
+    const scenario = await Scenario.findByPk(scenarioId);
+    if (!scenario) {
+      return res.status(404).json({ message: "Scenario ne postoji!" });
+    }
+
+    const checkpoints = await Checkpoint.findAll({
+      where: { scenarioId },
+      order: [['timestamp', 'ASC']]
+    });
+
+    const response = checkpoints.map(c => ({
+      id: c.id,
+      timestamp: c.timestamp
+    }));
+
+    res.status(200).json(response);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+app.get('/api/scenarios/:scenarioId/restore/:checkpointId', async (req, res) => {
+  try {
+    const scenarioId = parseInt(req.params.scenarioId, 10);
+    const checkpointId = parseInt(req.params.checkpointId, 10);
+
+    const scenario = await Scenario.findByPk(scenarioId);
+    if (!scenario) {
+      return res.status(404).json({ message: 'Scenario ne postoji!' });
+    }
+
+    const checkpoint = await Checkpoint.findByPk(checkpointId);
+    if (!checkpoint) {
+      return res.status(404).json({ message: 'Checkpoint ne postoji!' });
+    }
+
+    if (checkpoint.scenarioId !== scenarioId) {
+      return res.status(400).json({ message: 'Checkpoint ne pripada ovom scenariju!' });
+    }
+
+    const initialLines = await Line.findAll({
+      where: { scenarioId },
+      order: [['lineId', 'ASC']]
+    });
+
+    let content = initialLines.map(l => ({
+      lineId: l.lineId,
+      nextLineId: l.nextLineId,
+      text: l.text
+    }));
+
+    const { Op } = require('sequelize');
+    const deltas = await Delta.findAll({
+      where: {
+        scenarioId,
+        timestamp: { [Op.lte]: checkpoint.timestamp }
+      },
+      order: [['timestamp', 'ASC'], ['id', 'ASC']]
+    });
+
+    deltas.forEach(delta => {
+      if (delta.type === "line_update") {
+        const existingIndex = content.findIndex(l => l.lineId === delta.lineId);
+
+        const newLine = {
+          lineId: delta.lineId,
+          nextLineId: delta.nextLineId,
+          text: delta.content
+        };
+
+        if (existingIndex >= 0) {
+          content[existingIndex] = newLine;
+        } else {
+          content.push(newLine);
+        }
+      } else if (delta.type === "char_rename") {
+        content.forEach(line => {
+          if (line.text) {
+            line.text = line.text.replace(
+              new RegExp(delta.oldName, 'g'),
+              delta.newName
+            );
+          }
+        });
+      }
+    });
+
+    function orderLines(lines) {
+      const map = new Map();
+      lines.forEach(l => map.set(l.lineId, l));
+
+      const pointed = new Set(lines.map(l => l.nextLineId).filter(id => id !== null));
+      let start = lines.find(l => !pointed.has(l.lineId));
+
+      const ordered = [];
+      while (start) {
+        ordered.push(start);
+        start = map.get(start.nextLineId);
+      }
+
+      return ordered;
+    }
+
+    content = orderLines(content);
+
+    res.status(200).json({
+      id: scenario.id,
+      title: scenario.title,
+      content
+    });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+const PORT = process.env.PORT || 3000;
+
+initializeDatabase().then(() => {
+    app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+}).catch(error => {
+    console.error('Failed to initialize database:', error);
+    process.exit(1);
 });
