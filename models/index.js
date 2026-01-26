@@ -1,6 +1,6 @@
 const { Sequelize } = require('sequelize');
 
-const sequelize = new Sequelize('wt26', 'root', '', { host: 'localhost', dialect: 'mysql', logging: false });
+const sequelize = new Sequelize('wt26', 'root', 'password', { host: 'localhost', dialect: 'mysql', logging: false });
 
 const Scenario = require('./Scenario')(sequelize);
 const Line = require('./Line')(sequelize);
