@@ -92,12 +92,12 @@ app.post('/api/scenarios/:scenarioId/lines/:lineId/lock', async (req, res) => {
                 return res.status(200).json({ message: "Linija je uspjesno zakljucana!" });
             }
             // ako je zakljucana od drugog korisnika, odbijamo
-            return res.status(409).json({ message: "Linija je vec zakljucana od drugog korisnika!" });
+            return res.status(409).json({ message: "Linija je vec zakljucana!" });
         }
                 
         // otkljucavamo sve prethodne linije ovog korisnika u ovom scenariju
-        locks = locks.filter(lock => !(lock.userId === userId && lock.scenarioId === scenarioId));
-        
+        locks = locks.filter(lock => lock.userId !== userId);
+
         // zakljucavamo novu liniju
         locks.push({ scenarioId, lineId, userId });    
         return res.status(200).json({ message: "Linija je uspjesno zakljucana!" });
@@ -236,10 +236,10 @@ app.post('/api/scenarios/:scenarioId/characters/lock', async (req, res) => {
         if (existingLock) {
             // ako je isto ime vec zakljucano od istog korisnika, dozvoljavamo
             if (existingLock.userId === userId) {
-                return res.status(200).json({ message: "Ime lika je vec zakljucano od vas!" });
+                return res.status(200).json({ message: "Ime lika je vec zakljucano!" });
             }
             // ako je zakljucano od drugog korisnika, odbijamo
-            return res.status(409).json({ message: "Ime lika je vec zakljucano od drugog korisnika!" });
+            return res.status(409).json({ message: "Konflikt! Ime lika je vec zakljucano!" });
         }
 
         // otkljucavamo sva prethodna imena likova ovog korisnika u ovom scenariju
@@ -269,6 +269,13 @@ app.post('/api/scenarios/:scenarioId/characters/update', async (req, res) => {
         const scenario = await Scenario.findByPk(scenarioId);
         if (!scenario) {
             return res.status(404).json({ message: 'Scenario ne postoji!' });
+        }
+
+        const lock = charLocks.find(
+            l => l.scenarioId === scenarioId && l.characterName === oldName
+        );
+        if (!lock || lock.userId !== userId) {
+        return res.status(409).json({ message: "Konflikt! Ime lika je vec zakljucano!" });
         }
 
         // primjenjuje novo ime na sve linije gdje se taj lik pojavljuje
