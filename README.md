@@ -2,7 +2,7 @@
 
 **ScenarijPro** is a full-stack web application for creating and editing screenplays, designed for writers, film students, and script enthusiasts.
 
-## Technologies
+## Tech stack
 - **Frontend:** HTML, CSS, JavaScript
 - **Backend:** Node.js, Express
 - **Database:** MySQL
