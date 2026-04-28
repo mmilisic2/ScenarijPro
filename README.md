@@ -9,10 +9,10 @@
 - **Other:** AJAX for asynchronous client-server communication
 
 ## Features
-- Create new screenplays
+- Create and manage screenplays
 - Edit existing screenplays
-- Save and retrieve screenplays from the database
-- Fast and responsive user experience using AJAX
+- Persist data in a relational database
+- Asynchronous updates for a responsive user experience
 
 ## Getting Started
 1. Clone the repository:
